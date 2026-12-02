@@ -1,0 +1,33 @@
+server:
+  port: ${SERVER_PORT:8086}
+
+spring:
+  # ── Seguridad: el JWT lo emite Keycloak (IDaaS); se valida con su JWKS ──
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:9090/realms/donaciones/protocol/openid-connect/certs}
+
+  application:
+    name: ms-kafka-admin
+
+# ── Kafka ────────────────────────────────────────────────────────────────────
+# Desde Windows: localhost:9092,9093,9094 (kafka1..3). Desde Docker Compose: kafkaN:29092.
+kafka:
+  bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+  request-timeout-ms: ${KAFKA_REQUEST_TIMEOUT_MS:10000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    cl.donaciones: INFO
+    org.apache.kafka: WARN

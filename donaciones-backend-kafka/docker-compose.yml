@@ -30,6 +30,63 @@ x-rabbit-common: &rabbit-common
   RABBITMQ_USER: ${RABBITMQ_USER:-donaciones_mq}
   RABBITMQ_PASS: ${RABBITMQ_PASS:-donaciones_mq_pass}
 
+# ── Kafka: plantillas del ensemble ZooKeeper (3 nodos) y de los 3 brokers ──────
+x-zookeeper: &zookeeper
+  image: confluentinc/cp-zookeeper:7.6.1
+  restart: unless-stopped
+  networks:
+    - donaciones-net
+  healthcheck:
+    test: ["CMD-SHELL", "nc -z localhost 2181 || exit 1"]
+    interval: 10s
+    timeout: 5s
+    retries: 10
+    start_period: 15s
+
+x-zookeeper-env: &zookeeper-env
+  ZOOKEEPER_CLIENT_PORT: 2181
+  ZOOKEEPER_TICK_TIME: 2000
+  ZOOKEEPER_INIT_LIMIT: 10
+  ZOOKEEPER_SYNC_LIMIT: 5
+  ZOOKEEPER_SERVERS: zookeeper1:2888:3888;zookeeper2:2888:3888;zookeeper3:2888:3888
+
+x-kafka-broker: &kafka-broker
+  image: confluentinc/cp-kafka:7.6.1
+  restart: unless-stopped
+  depends_on:
+    zookeeper1:
+      condition: service_healthy
+    zookeeper2:
+      condition: service_healthy
+    zookeeper3:
+      condition: service_healthy
+  networks:
+    - donaciones-net
+  healthcheck:
+    test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:29092 > /dev/null 2>&1"]
+    interval: 15s
+    timeout: 10s
+    retries: 10
+    start_period: 40s
+
+x-kafka-env: &kafka-env
+  KAFKA_ZOOKEEPER_CONNECT: zookeeper1:2181,zookeeper2:2181,zookeeper3:2181
+  KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9092
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+  KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+  KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+  KAFKA_MIN_INSYNC_REPLICAS: 2
+  KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+  # Lab 3.3.2: el broker revisa la retención cada 60 s
+  KAFKA_LOG_RETENTION_CHECK_INTERVAL_MS: 60000
+
+x-kafka-clients: &kafka-clients
+  KAFKA_BOOTSTRAP_SERVERS: kafka1:29092,kafka2:29092,kafka3:29092
+
 # ── Volumes ───────────────────────────────────────────────────────────────────
 volumes:
   mysql_data:
@@ -172,44 +229,72 @@ services:
       start_period: 60s
 
   # ════════════════════════════════════════════════════════════════════════════
-  # Apache Kafka - broker único en modo KRaft (sin ZooKeeper). SOLO laboratorio:
-  # factor de replicación 1, sin tolerancia a fallos y sin volumen persistente.
-  #   localhost:9092  → clientes en Windows (mvn spring-boot:run, herramientas)
-  #   kafka:29092     → otros contenedores (ms-kafka-lab, kafka-ui)
+  # Apache Kafka - clúster de 3 nodos ZooKeeper (ensemble) + 3 brokers.
+  # Replicación 3 / min.insync.replicas 2: tolera la caída de 1 broker sin perder datos.
+  #   localhost:9092, 9093, 9094  → clientes en Windows (kafka1, kafka2, kafka3)
+  #   kafkaN:29092                → otros contenedores (ms-kafka-lab, ms-kafka-admin, kafka-ui)
   # ════════════════════════════════════════════════════════════════════════════
-  kafka:
-    image: apache/kafka:3.9.1
-    container_name: donaciones-kafka
-    hostname: kafka
-    restart: unless-stopped
+  zookeeper1:
+    <<: *zookeeper
+    container_name: donaciones-zookeeper1
+    hostname: zookeeper1
+    environment:
+      <<: *zookeeper-env
+      ZOOKEEPER_SERVER_ID: 1
+
+  zookeeper2:
+    <<: *zookeeper
+    container_name: donaciones-zookeeper2
+    hostname: zookeeper2
+    environment:
+      <<: *zookeeper-env
+      ZOOKEEPER_SERVER_ID: 2
+
+  zookeeper3:
+    <<: *zookeeper
+    container_name: donaciones-zookeeper3
+    hostname: zookeeper3
+    environment:
+      <<: *zookeeper-env
+      ZOOKEEPER_SERVER_ID: 3
+
+  kafka1:
+    <<: *kafka-broker
+    container_name: donaciones-kafka1
+    hostname: kafka1
     ports:
       - "9092:9092"
     environment:
-      KAFKA_NODE_ID: 1
-      KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
-      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,INTERNAL://:29092
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,INTERNAL://kafka:29092
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT
-      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
-      # Lab 3.3.2: el broker revisa la retención cada 60 s
-      KAFKA_LOG_RETENTION_CHECK_INTERVAL_MS: 60000
-    networks:
-      - donaciones-net
-    healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
-      interval: 15s
-      timeout: 10s
-      retries: 10
-      start_period: 30s
+      <<: *kafka-env
+      KAFKA_BROKER_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka1:29092,EXTERNAL://localhost:9092
+
+  kafka2:
+    <<: *kafka-broker
+    container_name: donaciones-kafka2
+    hostname: kafka2
+    ports:
+      - "9093:9093"
+    environment:
+      <<: *kafka-env
+      KAFKA_BROKER_ID: 2
+      KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka2:29092,EXTERNAL://localhost:9093
+
+  kafka3:
+    <<: *kafka-broker
+    container_name: donaciones-kafka3
+    hostname: kafka3
+    ports:
+      - "9094:9094"
+    environment:
+      <<: *kafka-env
+      KAFKA_BROKER_ID: 3
+      KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka3:29092,EXTERNAL://localhost:9094
 
   # Kafka UI → http://localhost:8090  (8080 ya lo usa el api-gateway)
+  # Administra brokers, tópicos, particiones, réplicas y consumer groups del clúster.
   kafka-ui:
     image: provectuslabs/kafka-ui:v0.7.2
     container_name: donaciones-kafka-ui
@@ -217,10 +302,15 @@ services:
     ports:
       - "8090:8080"
     environment:
-      KAFKA_CLUSTERS_0_NAME: local
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_NAME: donaciones
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka1:29092,kafka2:29092,kafka3:29092
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper1:2181,zookeeper2:2181,zookeeper3:2181
     depends_on:
-      kafka:
+      kafka1:
+        condition: service_healthy
+      kafka2:
+        condition: service_healthy
+      kafka3:
         condition: service_healthy
     networks:
       - donaciones-net
@@ -237,8 +327,8 @@ services:
     container_name: ms-kafka-lab
     restart: unless-stopped
     environment:
+      <<: *kafka-clients
       SERVER_PORT: "8888"
-      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       KAFKA_BATCH_SIZE: ${KAFKA_BATCH_SIZE:-16384}
       KAFKA_LINGER_MS: ${KAFKA_LINGER_MS:-0}
       KAFKA_COMPRESSION: ${KAFKA_COMPRESSION:-none}
@@ -247,7 +337,11 @@ services:
     ports:
       - "8888:8888"
     depends_on:
-      kafka:
+      kafka1:
+        condition: service_healthy
+      kafka2:
+        condition: service_healthy
+      kafka3:
         condition: service_healthy
     networks:
       - donaciones-net
@@ -412,6 +506,36 @@ services:
       start_period: 45s
 
   # ════════════════════════════════════════════════════════════════════════════
+  # ms-kafka-admin  →  puerto 8086  (administra tópicos, particiones y configuraciones)
+  # ════════════════════════════════════════════════════════════════════════════
+  ms-kafka-admin:
+    build:
+      context: .
+      dockerfile: backend/ms-kafka-admin/Dockerfile
+    container_name: ms-kafka-admin
+    restart: unless-stopped
+    environment:
+      <<: [*jwt-common, *kafka-clients]
+      SERVER_PORT: "8086"
+    ports:
+      - "8086:8086"
+    depends_on:
+      kafka1:
+        condition: service_healthy
+      kafka2:
+        condition: service_healthy
+      kafka3:
+        condition: service_healthy
+    networks:
+      - donaciones-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8086/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
+
+  # ════════════════════════════════════════════════════════════════════════════
   # api-gateway  →  puerto 8080  (único punto de entrada externo)
   # ════════════════════════════════════════════════════════════════════════════
   api-gateway:
@@ -428,6 +552,7 @@ services:
       MS_NECESIDADES_URL: http://ms-necesidades:8083
       MS_LOGISTICA_URL:  http://ms-logistica:8084
       MS_RABBIT_ADMIN_URL: http://ms-rabbit-admin:8085
+      MS_KAFKA_ADMIN_URL: http://ms-kafka-admin:8086
     ports:
       - "8080:8080"
     depends_on:
@@ -442,6 +567,8 @@ services:
       ms-logistica:
         condition: service_healthy
       ms-rabbit-admin:
+        condition: service_healthy
+      ms-kafka-admin:
         condition: service_healthy
     networks:
       - donaciones-net

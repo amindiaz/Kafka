@@ -10,6 +10,7 @@ COPY backend/ms-necesidades/pom.xml backend/ms-necesidades/pom.xml
 COPY backend/ms-logistica/pom.xml backend/ms-logistica/pom.xml
 COPY backend/ms-rabbit-admin/pom.xml backend/ms-rabbit-admin/pom.xml
 COPY backend/ms-kafka-lab/pom.xml backend/ms-kafka-lab/pom.xml
+COPY backend/ms-kafka-admin/pom.xml backend/ms-kafka-admin/pom.xml
 COPY backend/api-gateway/src     backend/api-gateway/src
 
 RUN --mount=type=cache,target=/root/.m2 \

@@ -74,6 +74,14 @@ spring:
           filters:
             - StripPrefix=0
 
+        # ── ms-kafka-admin (administración de tópicos y configuraciones, solo ADMIN) ──
+        - id: ms-kafka-admin
+          uri: ${MS_KAFKA_ADMIN_URL:http://localhost:8086}
+          predicates:
+            - Path=/api/kafka-admin/**
+          filters:
+            - StripPrefix=0
+
 # Eureka desactivado (sin service discovery externo)
 eureka:
   client:

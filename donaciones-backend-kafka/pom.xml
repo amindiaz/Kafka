@@ -19,6 +19,7 @@
         <module>backend/ms-logistica</module>
         <module>backend/ms-rabbit-admin</module>
         <module>backend/ms-kafka-lab</module>
+        <module>backend/ms-kafka-admin</module>
     </modules>
 
     <parent>

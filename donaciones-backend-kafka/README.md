@@ -33,6 +33,10 @@ Esto levanta automáticamente:
 | ms-necesidades | 8083   | necesidades_db  |
 | ms-logistica   | 8084   | logistica_db    |
 | ms-rabbit-admin| 8085   | —               |
+| ms-kafka-admin | 8086   | —               |
+| ms-kafka-lab   | 8888   | —               |
+| Kafka brokers (kafka1..3) | 9092 / 9093 / 9094 | — |
+| Kafka UI       | 8090   | —               |
 | RabbitMQ nodo 1 | 5672 / 15672 (consola web) | — |
 | RabbitMQ nodo 2 | 5673 / 15673 (consola web) | — |
 | api-gateway    | 8080   | —               |
@@ -114,6 +118,26 @@ microservicios validan firma (RS256) y expiración con el JWKS del realm (`JWT_J
 
 Validaciones: nombre obligatorio, solo `[A-Za-z0-9._-]`, máx. 255, prefijo `amq.` reservado, TTL > 0, tipo de exchange válido.
 
+### Clúster Kafka (3 ZooKeeper + 3 brokers) y ms-kafka-admin
+
+`docker-compose.yml` levanta `zookeeper1..3` (ensemble de 3 nodos) y `kafka1..3` (replicación 3, `min.insync.replicas=2`).
+Clientes en Windows: `localhost:9092,9093,9094`; entre contenedores: `kafkaN:29092`. **Kafka UI** (http://localhost:8090)
+administra brokers y tópicos. `ms-kafka-lab` crea al arrancar los tópicos `tutorial-particiones` y `sensor-topic`
+(3 particiones y 3 réplicas cada uno; `KAFKA_REPLICAS=1` si se usa un solo broker) y los produce/consume.
+
+**ms-kafka-admin** (solo rol ADMIN, vía gateway `:8080` o directo `:8086`) administra tópicos con el `AdminClient`:
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET    | `/api/kafka-admin/topics` | Lista los tópicos |
+| GET    | `/api/kafka-admin/topics/{name}` | Particiones, líder, réplicas, ISR y configuraciones |
+| POST   | `/api/kafka-admin/topics` | Crea `{ "name": "pedidos", "partitions": 3, "replicationFactor": 3, "configs": { "retention.ms": "60000" } }` |
+| PUT    | `/api/kafka-admin/topics/{name}/partitions` | Aumenta particiones `{ "partitions": 6 }` (Kafka no permite reducirlas) |
+| PUT    | `/api/kafka-admin/topics/{name}/config` | Modifica configuraciones `{ "configs": { "retention.ms": "120000" } }` |
+| DELETE | `/api/kafka-admin/topics/{name}` | Elimina el tópico |
+
+Los tópicos internos (prefijo `__`) no se pueden administrar.
+
 ### Cómo probar el flujo
 
 ```bash
@@ -186,7 +210,9 @@ donaciones-backend-mejorado/
     ├── ms-donaciones/          ← Puerto 8082
     ├── ms-necesidades/         ← Puerto 8083
     ├── ms-logistica/           ← Puerto 8084
-    └── ms-rabbit-admin/        ← Puerto 8085 (administración de RabbitMQ)
+    ├── ms-rabbit-admin/        ← Puerto 8085 (administración de RabbitMQ)
+    ├── ms-kafka-admin/         ← Puerto 8086 (administración de tópicos Kafka)
+    └── ms-kafka-lab/           ← Puerto 8888 (productores/consumidores Kafka)
 ```
 
 ---

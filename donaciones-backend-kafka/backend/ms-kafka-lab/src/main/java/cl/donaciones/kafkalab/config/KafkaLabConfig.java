@@ -28,10 +28,11 @@ public class KafkaLabConfig {
 
     // ── Guía autónoma ────────────────────────────────────────────────────────────
     @Bean
-    public NewTopic tutorialTopic(@Value("${lab.tutorial.topic}") String topic) {
+    public NewTopic tutorialTopic(@Value("${lab.tutorial.topic}") String topic,
+                                  @Value("${lab.replicas}") int replicas) {
         return TopicBuilder.name(topic)
                 .partitions(3)
-                .replicas(1)
+                .replicas(replicas)
                 .build();
     }
 
@@ -41,10 +42,11 @@ public class KafkaLabConfig {
                                 @Value("${lab.tuning.partitions}") int partitions,
                                 @Value("${lab.tuning.retention-ms}") long retentionMs,
                                 @Value("${lab.tuning.retention-bytes}") long retentionBytes,
-                                @Value("${lab.tuning.segment-bytes}") long segmentBytes) {
+                                @Value("${lab.tuning.segment-bytes}") long segmentBytes,
+                                @Value("${lab.replicas}") int replicas) {
         return TopicBuilder.name(topic)
                 .partitions(partitions)
-                .replicas(1)
+                .replicas(replicas)
                 .config(TopicConfig.RETENTION_MS_CONFIG, String.valueOf(retentionMs))
                 .config(TopicConfig.RETENTION_BYTES_CONFIG, String.valueOf(retentionBytes))
                 .config(TopicConfig.SEGMENT_BYTES_CONFIG, String.valueOf(segmentBytes))

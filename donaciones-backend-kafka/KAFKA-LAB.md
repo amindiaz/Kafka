@@ -14,7 +14,7 @@ El resto del sistema (usuarios, donaciones, RabbitMQ, Keycloak, gateway) queda i
 
 | Servicio | Puerto | Nota |
 |----------|--------|------|
-| Kafka (desde Windows) | 9092 | `kafka:29092` desde otros contenedores |
+| Kafka brokers kafka1..3 (desde Windows) | 9092 / 9093 / 9094 | `kafka1:29092,kafka2:29092,kafka3:29092` desde otros contenedores |
 | **Kafka UI** | **8090** | Las guías dicen 8080, pero aquí 8080 es el api-gateway |
 | ms-kafka-lab | 8888 | |
 
@@ -49,10 +49,10 @@ docker compose logs --tail=80 kafka
 ### Crear los topics (antes de arrancar ms-kafka-lab)
 
 ```powershell
-docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic tutorial-particiones --partitions 3 --replication-factor 1
-docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic sensor-topic --partitions 3 --replication-factor 1 --config retention.ms=300000 --config retention.bytes=52428800 --config segment.bytes=1048576
-docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic tutorial-particiones
-docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic sensor-topic
+docker compose exec kafka1 kafka-topics --bootstrap-server localhost:29092 --create --if-not-exists --topic tutorial-particiones --partitions 3 --replication-factor 3
+docker compose exec kafka1 kafka-topics --bootstrap-server localhost:29092 --create --if-not-exists --topic sensor-topic --partitions 3 --replication-factor 3 --config retention.ms=300000 --config retention.bytes=52428800 --config segment.bytes=1048576
+docker compose exec kafka1 kafka-topics --bootstrap-server localhost:29092 --describe --topic tutorial-particiones
+docker compose exec kafka1 kafka-topics --bootstrap-server localhost:29092 --describe --topic sensor-topic
 ```
 
 Si te saltas este paso, ms-kafka-lab crea los dos topics al arrancar con la misma configuración. Por eso, si lo
@@ -115,7 +115,7 @@ Los mensajes del consumidor aparecen como `RECIBIDO | particion=... | offset=...
 **Prueba C, offsets y reinicio:**
 
 ```powershell
-docker compose exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group mi-grupo-educativo
+docker compose exec kafka1 kafka-consumer-groups --bootstrap-server localhost:29092 --describe --group mi-grupo-educativo
 docker compose restart ms-kafka-lab
 ```
 
@@ -186,7 +186,7 @@ Comprueba con `curl.exe http://localhost:8888/api/test/config` que el escenario 
 
 ```powershell
 curl.exe -X POST "http://localhost:8888/api/test/start?count=10000"
-docker compose exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group analytics-group
+docker compose exec kafka1 kafka-consumer-groups --bootstrap-server localhost:29092 --describe --group analytics-group
 ```
 
 El SlowConsumer duerme 10 ms por mensaje (unos 100 msg/s), así que 10.000 mensajes tardan unos 100 s en drenarse.
@@ -195,19 +195,19 @@ Captura el lag de inmediato y otra vez a los 30-60 s.
 ### Fase 7: retención
 
 ```powershell
-docker compose exec kafka /opt/kafka/bin/kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name sensor-topic --describe
-docker compose exec kafka /opt/kafka/bin/kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name sensor-topic --alter --add-config retention.bytes=-1
+docker compose exec kafka1 kafka-configs --bootstrap-server localhost:29092 --entity-type topics --entity-name sensor-topic --describe
+docker compose exec kafka1 kafka-configs --bootstrap-server localhost:29092 --entity-type topics --entity-name sensor-topic --alter --add-config retention.bytes=-1
 ```
 
 Envía una carga, espera más de 5 minutos, envía otra y compara el offset inicial de cada partición en Kafka UI. Para
 restaurar el límite:
 
 ```powershell
-docker compose exec kafka /opt/kafka/bin/kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name sensor-topic --alter --add-config retention.bytes=52428800
+docker compose exec kafka1 kafka-configs --bootstrap-server localhost:29092 --entity-type topics --entity-name sensor-topic --alter --add-config retention.bytes=52428800
 ```
 
 El broker revisa la retención cada 60 s (`KAFKA_LOG_RETENTION_CHECK_INTERVAL_MS`). La app no modifica la configuración
-de topics que ya existen, así que los cambios hechos con `kafka-configs.sh` se mantienen aunque reinicies ms-kafka-lab.
+de topics que ya existen, así que los cambios hechos con `kafka-configs` se mantienen aunque reinicies ms-kafka-lab.
 
 ### Fase 8: particiones y escalamiento
 
@@ -261,4 +261,4 @@ backend/ms-kafka-lab/
 | `Port is already allocated` 8888 | El contenedor ms-kafka-lab y `mvn spring-boot:run` a la vez | `docker compose stop ms-kafka-lab` |
 | El escenario no cambia | Variables definidas en otra terminal | Defínelas y ejecuta `docker compose up -d ms-kafka-lab` en la misma terminal; revisa `/api/test/config` |
 | `TopicExistsException` | ms-kafka-lab ya creó el topic | Usa `--describe` o `--if-not-exists` |
-| 503 "Kafka no confirmo el envio" | Broker caído o no listo | `docker compose ps` y `docker compose logs kafka` |
+| 503 "Kafka no confirmo el envio" | Broker caído o no listo | `docker compose ps` y `docker compose logs kafka1 kafka2 kafka3` |

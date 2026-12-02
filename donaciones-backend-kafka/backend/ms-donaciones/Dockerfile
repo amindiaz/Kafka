@@ -9,6 +9,7 @@ COPY backend/ms-necesidades/pom.xml backend/ms-necesidades/pom.xml
 COPY backend/ms-logistica/pom.xml backend/ms-logistica/pom.xml
 COPY backend/ms-rabbit-admin/pom.xml backend/ms-rabbit-admin/pom.xml
 COPY backend/ms-kafka-lab/pom.xml backend/ms-kafka-lab/pom.xml
+COPY backend/ms-kafka-admin/pom.xml backend/ms-kafka-admin/pom.xml
 COPY backend/ms-donaciones/src     backend/ms-donaciones/src
 RUN mvn -pl backend/ms-donaciones -am package -DskipTests -q
 FROM eclipse-temurin:21-jre-alpine

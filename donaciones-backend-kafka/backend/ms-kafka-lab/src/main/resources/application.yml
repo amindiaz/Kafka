@@ -6,9 +6,9 @@ spring:
     name: ms-kafka-lab
 
   kafka:
-    # Desde Windows (mvn spring-boot:run): localhost:9092
-    # Desde Docker Compose:               kafka:29092 (listener INTERNAL)
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    # Desde Windows (mvn spring-boot:run): localhost:9092,9093,9094 (kafka1..3)
+    # Desde Docker Compose:               kafka1:29092,kafka2:29092,kafka3:29092 (listener INTERNAL)
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
 
     # ── Productor ──────────────────────────────────────────────────────────────
     # Lab 3.3.2: batch.size, linger.ms y compresión se cambian por variables de entorno
@@ -37,6 +37,8 @@ spring:
 
 # ── Parámetros de los laboratorios ─────────────────────────────────────────────
 lab:
+  # Réplicas de los topics: 3 con el clúster de 3 brokers (KAFKA_REPLICAS=1 si solo hay un broker)
+  replicas: ${KAFKA_REPLICAS:3}
   tutorial:
     topic: tutorial-particiones
   tuning:
