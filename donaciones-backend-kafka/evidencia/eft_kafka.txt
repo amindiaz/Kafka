@@ -1,0 +1,42 @@
+=== Ensemble ZooKeeper de 3 nodos (1 líder, 2 seguidores)
+    2026-12-02 00:54:07
+zookeeper1: FOLLOWING 
+zookeeper2: FOLLOWING 
+zookeeper3: LEADING 
+
+=== Brokers registrados en el clúster
+    2026-12-02 00:54:09
+kafka1:29092
+kafka2:29092
+kafka3:29092
+
+=== Tópicos con 3 particiones y 3 réplicas (líder, réplicas e ISR por partición)
+    2026-12-02 00:54:12
+Topic: tutorial-particiones	TopicId: jqO79eJdRVm5p9cSm_pUiQ	PartitionCount: 3	ReplicationFactor: 3	Configs: min.insync.replicas=2
+	Topic: tutorial-particiones	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: tutorial-particiones	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 2,3,1
+	Topic: tutorial-particiones	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 3,1,2
+Topic: sensor-topic	TopicId: imGLtjO-TkSPzyfDDEwM9A	PartitionCount: 3	ReplicationFactor: 3	Configs: min.insync.replicas=2,segment.bytes=1048576,retention.ms=300000,retention.bytes=52428800
+	Topic: sensor-topic	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 3,1,2
+	Topic: sensor-topic	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: sensor-topic	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 2,3,1
+
+=== ms-kafka-admin a través del api-gateway (JWT de Keycloak, solo rol ADMIN)
+    2026-12-02 00:54:19
+sin token                         → 401
+OPERADOR (no ADMIN)               → 403
+ADMIN crea 'eft-prueba' (3/3)     → 201
+ADMIN la crea otra vez            → 409  (409)
+ADMIN sube particiones a 4        → 200
+ADMIN cambia retention.ms         → 200
+detalle: 4 particiones, 3 replicas, retention.ms=120000
+ADMIN borra un tópico interno     → 400  (400)
+ADMIN elimina 'eft-prueba'        → 204
+ADMIN la elimina otra vez         → 404  (404)
+
+=== Productor y consumidor de ms-kafka-lab sobre el tópico tutorial-particiones
+    2026-12-02 00:54:24
+Publicado: particion=2, offset=0, key=eft-1, message=evidencia-eft
+2026-12-02T03:54:29.463Z  INFO 1 --- [ms-kafka-lab] [nio-8888-exec-5] c.d.kafkalab.controller.KafkaController  : Publicado: particion=2, offset=0, key=eft-1
+2026-12-02T03:54:29.465Z  INFO 1 --- [ms-kafka-lab] [ntainer#0-0-C-1] c.d.kafkalab.consumer.KafkaConsumer      : RECIBIDO | particion=2 | offset=0 | key=eft-1 | valor=evidencia-eft
+

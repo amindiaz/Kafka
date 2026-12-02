@@ -139,4 +139,28 @@ docker start donaciones-rabbitmq >/dev/null 2>&1; sleep 30
 rq() { docker exec donaciones-rabbitmq rabbitmqctl "$@" 2>&1 | grep -v "^Timeout\|^Listing"; }
 rq cluster_status | grep -E "Running Nodes|^rabbit@" | log slide8_failover.txt "Nodo 1 de vuelta: clúster con los 2 nodos"
 
+
+# ── EFT · KAFKA: ensemble ZooKeeper, brokers, tópicos 3/3 y ms-kafka-admin ────
+new eft_kafka.txt
+for i in 1 2 3; do echo "zookeeper$i: $(docker logs donaciones-zookeeper$i 2>&1 | grep -o -E 'LEADING|FOLLOWING' | sort -u | tr '\n' ' ')"; done | log eft_kafka.txt "Ensemble ZooKeeper de 3 nodos (1 líder, 2 seguidores)"
+docker exec donaciones-kafka1 kafka-broker-api-versions --bootstrap-server kafka1:29092 2>/dev/null | grep -E "^kafka[0-9]:29092 " | sed 's/ (.*//' | sort | log eft_kafka.txt "Brokers registrados en el clúster"
+for t in tutorial-particiones sensor-topic; do
+  docker exec donaciones-kafka1 kafka-topics --bootstrap-server kafka1:29092 --describe --topic $t 2>/dev/null
+done | log eft_kafka.txt "Tópicos con 3 particiones y 3 réplicas (líder, réplicas e ISR por partición)"
+KA="$API/api/kafka-admin/topics"
+{ echo "sin token                         → $(code $KA)"
+  echo "OPERADOR (no ADMIN)               → $(code -H "Authorization: Bearer $O" $KA)"
+  echo "ADMIN crea 'eft-prueba' (3/3)     → $(code -X POST -H "Authorization: Bearer $A" -H "$J" -d '{"name":"eft-prueba","partitions":3,"replicationFactor":3,"configs":{"retention.ms":"60000"}}' $KA)"
+  echo "ADMIN la crea otra vez            → $(code -X POST -H "Authorization: Bearer $A" -H "$J" -d '{"name":"eft-prueba"}' $KA)  (409)"
+  echo "ADMIN sube particiones a 4        → $(code -X PUT -H "Authorization: Bearer $A" -H "$J" -d '{"partitions":4}' $KA/eft-prueba/partitions)"
+  echo "ADMIN cambia retention.ms         → $(code -X PUT -H "Authorization: Bearer $A" -H "$J" -d '{"configs":{"retention.ms":"120000"}}' $KA/eft-prueba/config)"
+  curl -s -H "Authorization: Bearer $A" $KA/eft-prueba | jget "f\"detalle: {d['partitions']} particiones, {d['replicationFactor']} replicas, retention.ms={d['configs']['retention.ms']}\""
+  echo "ADMIN borra un tópico interno     → $(code -X DELETE -H "Authorization: Bearer $A" $KA/__consumer_offsets)  (400)"
+  echo "ADMIN elimina 'eft-prueba'        → $(code -X DELETE -H "Authorization: Bearer $A" $KA/eft-prueba)"
+  echo "ADMIN la elimina otra vez         → $(code -X DELETE -H "Authorization: Bearer $A" $KA/eft-prueba)  (404)"
+} | log eft_kafka.txt "ms-kafka-admin a través del api-gateway (JWT de Keycloak, solo rol ADMIN)"
+{ curl -s -X POST "http://localhost:8888/api/kafka/send?message=evidencia-eft&key=eft-1"; echo
+  sleep 3; docker logs ms-kafka-lab 2>&1 | grep -E "evidencia-eft|eft-1" | tail -2
+} | log eft_kafka.txt "Productor y consumidor de ms-kafka-lab sobre el tópico tutorial-particiones"
+
 echo; echo "Evidencia guardada en ./$OUT/  →  $(ls $OUT | tr '\n' ' ')"

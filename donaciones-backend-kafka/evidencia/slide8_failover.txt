@@ -1,5 +1,5 @@
 === Nodo 1 APAGADO: el nodo 2 sigue sirviendo las colas
-    2026-10-26 15:08:10
+    2026-12-02 00:53:23
 name	messages	consumers
 necesidades.notificacion.donacion.queue.dlq	0	0
 necesidades.notificacion.donacion.queue	0	1
@@ -9,15 +9,14 @@ logistica.donacion.estado.queue	0	1
 logistica.donacion.creada.queue	0	1
 
 === El sistema sigue funcionando
-    2026-10-26 15:08:11
+    2026-12-02 00:53:25
 Donación con el nodo 1 caído → HTTP 201
 
 === El evento igual llegó a logística (envío creado)
-    2026-10-26 15:08:20
-Envío generado automáticamente desde la donación #6: 20 bidones de Agua
+    2026-12-02 00:53:34
 
 === Nodo 1 de vuelta: clúster con los 2 nodos
-    2026-10-26 15:08:50
+    2026-12-02 00:54:05
 rabbit@rabbitmq
 rabbit@rabbitmq2
 Running Nodes

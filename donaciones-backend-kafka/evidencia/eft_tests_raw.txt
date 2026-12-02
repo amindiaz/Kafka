@@ -1,0 +1,30 @@
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.47 s -- in cl.donaciones.donaciones.messaging.DonacionEventPublisherTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.198 s -- in cl.donaciones.donaciones.service.DonacionServiceImplTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.15 s -- in cl.donaciones.usuarios.service.UsuarioServiceImplTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.967 s -- in cl.donaciones.necesidades.service.NecesidadServiceImplTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in cl.donaciones.necesidades.service.NotificacionServiceTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.39 s -- in cl.donaciones.logistica.messaging.MessageAckHandlerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.682 s -- in cl.donaciones.logistica.service.EnvioEventServiceImplTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.341 s -- in cl.donaciones.logistica.service.LogisticaServiceImplTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.778 s -- in cl.donaciones.rabbitadmin.service.RabbitAdminServiceImplTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.029 s -- in cl.donaciones.kafkalab.controller.KafkaControllerTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.833 s -- in cl.donaciones.kafkalab.service.LoadTestServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.76 s -- in cl.donaciones.kafkaadmin.service.KafkaAdminServiceImplTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Reactor Summary for Donaciones Backend - Multi-módulo 1.0.0:
+[INFO] Donaciones Backend - Multi-módulo .................. SUCCESS [  0.015 s]
+[INFO] API Gateway ........................................ SUCCESS [  8.790 s]
+[INFO] Microservicio Donaciones ........................... SUCCESS [02:24 min]
+[INFO] Microservicio Usuarios y Autenticación ............. SUCCESS [ 43.296 s]
+[INFO] Microservicio Necesidades en Terreno ............... SUCCESS [ 44.974 s]
+[INFO] Microservicio Logística y Distribución ............. SUCCESS [ 51.466 s]
+[INFO] Microservicio Administrador de RabbitMQ ............ SUCCESS [ 37.206 s]
+[INFO] Microservicio Laboratorio Kafka .................... SUCCESS [ 30.825 s]
+[INFO] Microservicio Administrador de Kafka ............... SUCCESS [ 30.280 s]
+[INFO] BUILD SUCCESS

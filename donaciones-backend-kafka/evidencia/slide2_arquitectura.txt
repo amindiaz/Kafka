@@ -1,22 +1,31 @@
 === Contenedores del sistema (backend, frontend, brokers, IDaaS)
-    2026-10-26 15:05:46
-NAME                   STATUS                        PORTS
-api-gateway            Up 13 minutes                 0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
-donaciones-frontend    Up 13 minutes                 0.0.0.0:4200->80/tcp, [::]:4200->80/tcp
-donaciones-keycloak    Up 15 minutes (healthy)       0.0.0.0:9090->8080/tcp, [::]:9090->8080/tcp
-donaciones-mysql       Up About a minute (healthy)   0.0.0.0:3306->3306/tcp, [::]:3306->3306/tcp
-donaciones-rabbitmq    Up About a minute (healthy)   0.0.0.0:5672->5672/tcp, [::]:5672->5672/tcp, 0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp
-donaciones-rabbitmq2   Up About a minute (healthy)   0.0.0.0:5673->5672/tcp, [::]:5673->5672/tcp, 0.0.0.0:15673->15672/tcp, [::]:15673->15672/tcp
-ms-donaciones          Up 14 minutes (healthy)       0.0.0.0:8082->8082/tcp, [::]:8082->8082/tcp
-ms-logistica           Up About a minute (healthy)   0.0.0.0:8084->8084/tcp, [::]:8084->8084/tcp
-ms-necesidades         Up About a minute (healthy)   0.0.0.0:8083->8083/tcp, [::]:8083->8083/tcp
-ms-rabbit-admin        Up 15 minutes (healthy)       0.0.0.0:8085->8085/tcp, [::]:8085->8085/tcp
-ms-usuarios            Up 15 minutes (healthy)       0.0.0.0:8081->8081/tcp, [::]:8081->8081/tcp
+    2026-12-02 00:49:58
+NAME                    STATUS                        PORTS
+api-gateway             Up 32 seconds                 0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+donaciones-frontend     Up 30 seconds                 0.0.0.0:4200->80/tcp, [::]:4200->80/tcp
+donaciones-kafka-ui     Up 16 minutes                 0.0.0.0:8090->8080/tcp, [::]:8090->8080/tcp
+donaciones-kafka1       Up 17 minutes (healthy)       0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp
+donaciones-kafka2       Up 17 minutes (healthy)       0.0.0.0:9093->9093/tcp, [::]:9093->9093/tcp
+donaciones-kafka3       Up 17 minutes (healthy)       0.0.0.0:9094->9094/tcp, [::]:9094->9094/tcp
+donaciones-keycloak     Up 16 minutes (healthy)       0.0.0.0:9090->8080/tcp, [::]:9090->8080/tcp
+donaciones-mysql        Up 3 minutes (healthy)        0.0.0.0:3306->3306/tcp, [::]:3306->3306/tcp
+donaciones-rabbitmq     Up 3 minutes (healthy)        0.0.0.0:5672->5672/tcp, [::]:5672->5672/tcp, 0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp
+donaciones-rabbitmq2    Up 2 minutes (healthy)        0.0.0.0:5673->5672/tcp, [::]:5673->5672/tcp, 0.0.0.0:15673->15672/tcp, [::]:15673->15672/tcp
+donaciones-zookeeper1   Up 17 minutes (healthy)       2181/tcp, 2888/tcp, 3888/tcp
+donaciones-zookeeper2   Up 17 minutes (healthy)       2181/tcp, 2888/tcp, 3888/tcp
+donaciones-zookeeper3   Up 17 minutes (healthy)       2181/tcp, 2888/tcp, 3888/tcp
+ms-donaciones           Up About a minute (healthy)   0.0.0.0:8082->8082/tcp, [::]:8082->8082/tcp
+ms-kafka-admin          Up 16 minutes (healthy)       0.0.0.0:8086->8086/tcp, [::]:8086->8086/tcp
+ms-kafka-lab            Up 16 minutes (healthy)       0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp
+ms-logistica            Up 2 minutes (healthy)        0.0.0.0:8084->8084/tcp, [::]:8084->8084/tcp
+ms-necesidades          Up 2 minutes (healthy)        0.0.0.0:8083->8083/tcp, [::]:8083->8083/tcp
+ms-rabbit-admin         Up 2 minutes (healthy)        0.0.0.0:8085->8085/tcp, [::]:8085->8085/tcp
+ms-usuarios             Up 2 minutes (healthy)        0.0.0.0:8081->8081/tcp, [::]:8081->8081/tcp
 
 === Claims del JWT emitido por Keycloak (usuario admin)
-    2026-10-26 15:05:47
+    2026-12-02 00:50:00
 iss: http://localhost:9090/realms/donaciones
 preferred_username: admin
 realm_access: {'roles': ['ADMIN']}
-exp: 1793038245
+exp: 1796183691
 

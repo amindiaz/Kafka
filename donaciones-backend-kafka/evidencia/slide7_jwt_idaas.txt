@@ -1,17 +1,21 @@
 === El gateway rechaza JWT inválidos y acepta los correctos
-    2026-10-26 15:07:42
+    2026-12-02 00:52:53
 sin token                 → 401
 token inventado           → 401
 token con firma adulterada→ 401
 token válido (OPERADOR)   → 200
 
 === Autorización por rol
-    2026-10-26 15:07:42
+    2026-12-02 00:52:54
 USER GET donaciones       → 200  (200)
 USER POST donaciones      → 403  (403)
 OPERADOR DELETE donaciones→ 403  (403)
 
+=== Petición real del navegador (con cabecera Origin) a través del gateway
+    2026-12-02 00:52:54
+GET con Origin del frontend (como lo hace el navegador) → HTTP 200  (200; un 403 aquí indicaría CORS rechazado por un microservicio)
+
 === CORS del frontend
-    2026-10-26 15:07:43
+    2026-12-02 00:52:54
 Origen http://localhost:4200 → HTTP/1.1 200 OK Access-Control-Allow-Origin: http://localhost:4200 
 

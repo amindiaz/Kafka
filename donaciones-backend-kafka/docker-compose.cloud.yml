@@ -69,6 +69,21 @@ services:
     ports: !reset []
   ms-rabbit-admin:
     ports: !reset []
+  # Kafka: brokers, admin y lab internos; Kafka UI no tiene login, solo en localhost de la VM
+  # (verla con:  ssh -L 8090:localhost:8090 <usuario>@<IP>  y abrir http://localhost:8090)
+  kafka1:
+    ports: !reset []
+  kafka2:
+    ports: !reset []
+  kafka3:
+    ports: !reset []
+  kafka-ui:
+    ports: !override
+      - "127.0.0.1:8090:8080"
+  ms-kafka-admin:
+    ports: !reset []
+  ms-kafka-lab:
+    ports: !reset []
 
 volumes:
   caddy_data:
